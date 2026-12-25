@@ -6,15 +6,32 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		682A2BFE9CCC17686A3E2D94 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 8F1480CFC139202CD12E77D1 /* Sparkle */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		A10000000000000000000001 /* ScratchpadTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = ScratchpadTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		58FB20CC304C3F880084F152 /* Scratchpad.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Scratchpad.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A1000000000000000000000C /* Exceptions for "Scratchpad" folder in "Scratchpad" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 58FB20CB304C3F880084F152 /* Scratchpad */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A10000000000000000000002 /* ScratchpadTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = ScratchpadTests; sourceTree = "<group>"; };
 		58FB20CE304C3F880084F152 /* Scratchpad */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A1000000000000000000000C /* Exceptions for "Scratchpad" folder in "Scratchpad" target */,
+			);
 			path = Scratchpad;
 			sourceTree = "<group>";
 		};
@@ -25,6 +42,7 @@
 		58FB20C9304C3F880084F152 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				682A2BFE9CCC17686A3E2D94 /* Sparkle in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -77,6 +95,9 @@
 				58FB20CE304C3F880084F152 /* Scratchpad */,
 			);
 			name = Scratchpad;
+			packageProductDependencies = (
+				8F1480CFC139202CD12E77D1 /* Sparkle */,
+			);
 			productName = Scratchpad;
 			productReference = 58FB20CC304C3F880084F152 /* Scratchpad.app */;
 			productType = "com.apple.product-type.application";
@@ -106,6 +127,9 @@
 			);
 			mainGroup = 58FB20C3304C3F880084F152;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				1A2CE5CFC32E7707AFB0CAFF /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 58FB20CD304C3F880084F152 /* Products */;
 			projectDirPath = "";
@@ -270,11 +294,12 @@
 				CODE_SIGN_ENTITLEMENTS = Scratchpad/Scratchpad.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 6RX8GEVB43;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Scratchpad/Info.plist;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_LSUIElement = NO;
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
@@ -284,7 +309,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = me.nikstar.Scratchpad;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -305,11 +330,12 @@
 				CODE_SIGN_ENTITLEMENTS = Scratchpad/Scratchpad.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 6RX8GEVB43;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Scratchpad/Info.plist;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_LSUIElement = NO;
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
@@ -319,7 +345,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = me.nikstar.Scratchpad;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -387,6 +413,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		1A2CE5CFC32E7707AFB0CAFF /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.10.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		8F1480CFC139202CD12E77D1 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1A2CE5CFC32E7707AFB0CAFF /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 58FB20C4304C3F880084F152 /* Project object */;
 	validationLevel = 1;

@@ -1,10 +1,13 @@
 import AppKit
+import Sparkle
 
 enum ApplicationMenu {
-    static func install(coordinator: NoteCoordinator) {
+    static func install(coordinator: NoteCoordinator, updaterController: SPUStandardUpdaterController) {
         let main = NSMenu()
         let app = NSMenu(title: "Scratchpad")
         app.addItem(withTitle: "About Scratchpad", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        let updates = app.addItem(withTitle: "Check for Updates…", action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "")
+        updates.target = updaterController
         app.addItem(.separator())
         app.addItem(withTitle: "Hide Scratchpad", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(.separator())

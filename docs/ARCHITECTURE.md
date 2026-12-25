@@ -46,9 +46,9 @@ Hidden current windows are kept alive for cheap revealing and undo continuity du
 
 `SessionStore` serializes immutable snapshots on a private dispatch queue. Each text change is enqueued immediately. Window movement, resizing, selection, and scrolling use a 150 ms debounce in common run-loop modes. Deactivation enqueues a snapshot; a normal quit drains the queue and synchronously writes the final editor state.
 
-`SessionFile` writes `session.json` by atomic replacement and keeps the previous validated snapshot in `session.backup.json`. Both files live in the app's private Application Support directory. No user-selected file access or network capability is required.
+`SessionFile` writes `session.json` by atomic replacement and keeps the previous validated snapshot in `session.backup.json`. Both files live in the app's private Application Support directory. No user-selected file access is required. The network client entitlement exists only for updates; notes never leave the Mac.
 
-`Scratchpad.entitlements` explicitly preserves the app sandbox for both development and locally installed releases. The installer verifies the signed sandbox entitlement before replacing the app, so signing changes cannot silently switch notes to a different Application Support directory. Release installation disables Xcode's additional development entitlements.
+`Scratchpad.entitlements` explicitly preserves the app sandbox for both development and locally installed releases. The installer and release script verify the signed sandbox entitlement, so signing changes cannot silently switch notes to a different Application Support directory. Local installation disables Xcode's additional development entitlements. It also disables the hardened runtime, which would otherwise reject the embedded Sparkle framework in an ad hoc build; published releases keep it enabled.
 
 An interrupted write leaves a complete old or new snapshot. Abrupt termination can still lose an in-flight text change or the last 150 ms of geometry/editor changes; zero loss under forced termination or power failure is not guaranteed. Normal termination flushes all pending changes.
 
@@ -62,6 +62,14 @@ Schema version 3 adds the note's `isMagnified` flag. Versions 1 and 2 migrate in
 
 Schema version 4 adds optional `newNoteHome`. Versions 1–3 migrate in memory to version 4 with no home configured; migration never infers a preference from existing or closed notes. Current and recently closed notes retain their full state, including version 3 magnification. The next write uses version 4 and retains the prior validated file as the backup; older backups still migrate on recovery. Invalid home edges or nonfinite/negative insets are rejected through the normal recovery path. Future versions remain protected from replacement.
 
+## Updates
+
+`AppDelegate` owns an `SPUStandardUpdaterController` from Sparkle, pinned as a Swift package, and starts it after the notes are restored. Hosted tests never start it. Checks are manual: `SUEnableAutomaticChecks` is off and there is no background schedule. The menu bar command activates Scratchpad before checking because Sparkle only brings background-only apps forward by itself.
+
+The feed is the `appcast.xml` asset of the latest GitHub release. `Scratchpad/Info.plist` holds the Sparkle settings and is merged with the generated Info.plist. The feed and archive must both carry a valid Ed25519 signature for `SUPublicEDKey`, checked before extraction.
+
+A sandboxed app cannot replace itself, so `SUEnableInstallerLauncherService` hands installation to Sparkle's bundled XPC service. The app talks to that installer through the two `mach-lookup` exceptions in the entitlements, named after the bundle identifier. Sparkle asks the app to quit normally, so the usual termination flush saves every note before the bundle is replaced.
+
 ## Concurrency
 
 AppKit and mutable session state stay on the main actor. Codable value models and the synchronous file layer are explicitly nonisolated and Sendable. Disk operations are confined to one queue, so an older snapshot cannot overwrite a newer completed write.
@@ -70,4 +78,5 @@ AppKit and mutable session state stay on the main actor. Codable value models an
 
 - [NSPanel floating behavior](https://developer.apple.com/documentation/appkit/nspanel/isfloatingpanel)
 - [Windows available across Spaces](https://developer.apple.com/documentation/appkit/nswindow/collectionbehavior-swift.struct/canjoinallspaces)
+- [Sparkle in sandboxed apps](https://sparkle-project.org/documentation/sandboxing/)
 - [User-initiated window closing versus application quit](https://developer.apple.com/documentation/appkit/nswindowdelegate/windowshouldclose(_:))

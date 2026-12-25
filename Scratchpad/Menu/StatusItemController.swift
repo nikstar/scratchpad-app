@@ -1,13 +1,16 @@
 import AppKit
+import Sparkle
 
 final class StatusItemController: NSObject, NSMenuDelegate, NSMenuItemValidation {
     let statusItem: NSStatusItem
     private let coordinator: NoteCoordinator
+    private let updaterController: SPUStandardUpdaterController
     private var writeError: Error?
     private var recoveredFromBackup: Bool
 
-    init(coordinator: NoteCoordinator) {
+    init(coordinator: NoteCoordinator, updaterController: SPUStandardUpdaterController) {
         self.coordinator = coordinator
+        self.updaterController = updaterController
         recoveredFromBackup = coordinator.recoveredFromBackup
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         super.init()
@@ -89,6 +92,7 @@ final class StatusItemController: NSObject, NSMenuDelegate, NSMenuItemValidation
         recent.submenu = recentMenu
         menu.addItem(recent)
         menu.addItem(.separator())
+        menu.addItem(item("Check for Updates…", action: #selector(checkForUpdates)))
         menu.addItem(item("Quit Scratchpad", action: #selector(quit), key: "q"))
     }
 
@@ -103,7 +107,14 @@ final class StatusItemController: NSObject, NSMenuDelegate, NSMenuItemValidation
     @objc private func hideAll(_ sender: Any?) { coordinator.hideAllNotes() }
     @objc private func quit(_ sender: Any?) { NSApp.terminate(nil) }
 
+    @objc private func checkForUpdates(_ sender: Any?) {
+        // Sparkle only brings background apps forward itself; this app has a Dock icon.
+        NSApp.activate()
+        updaterController.checkForUpdates(sender)
+    }
+
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(checkForUpdates) { return updaterController.updater.canCheckForUpdates }
         guard menuItem.action == #selector(usePositionForNewNotes) else { return true }
         guard let id = menuItem.representedObject as? UUID else { return false }
         return coordinator.controllers[id]?.window?.isVisible == true

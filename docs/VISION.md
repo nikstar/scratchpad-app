@@ -38,6 +38,7 @@ Rich text, Markdown rendering, syntax highlighting, document saving/export, sync
 - Follow the system appearance and use native controls until the visual direction is provided.
 - Distribution is personal, outside the App Store. Private APIs are permitted where they help achieve the intended behavior; keep those uses isolated and documented.
 - Release builds install to `/Applications/Scratchpad.app`.
+- Publish notarized versions on GitHub Releases. Check for Updates in the app menu and menu bar menu installs them with Sparkle. Checks happen only on request.
 - The Dock icon is a ginger cat using a scratching pad, in a sunlit green room. Use the supplied native Icon Composer document without changing its artwork or settings.
 
 ## Design questions for later
@@ -55,3 +56,4 @@ Panel chrome; note colors/materials; typography; menu versus popover management;
 - **2026-10-02:** Replace the paper-pal icon with Nikita's supplied cat icon. Give the GitHub README a matching icon-and-wordmark header, with light and dark appearances.
 - **2026-10-02:** Add an explicitly chosen home for new notes when no notes are visible. Keep it independent of note movement and closure, anchor it to the nearest screen edges, and retain cascading from visible notes.
 - **2026-11-05:** When a cascaded note would extend beyond the display, use the saved home position or the source display's center. Stop wrapping new notes across screen edges.
+- **2026-12-25:** Distribute notarized builds through GitHub Releases and update with Sparkle, matching Nikita's other Mac apps. Keep update checks manual.

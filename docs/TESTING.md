@@ -1,6 +1,6 @@
 # Verification
 
-Run the shared Scratchpad scheme's tests with Product → Test or the `xcodebuild test` command in the README. Tests use temporary directories and never the user's saved notes. The hosted app skips normal startup while XCTest is loaded.
+Run the shared Scratchpad scheme's tests with the `xcodebuild test` command in the README. Its separate bundle identifier keeps the test host out of the installed app's sandbox container; Product → Test uses the real identifier and can stall on a macOS permission prompt. Tests use temporary directories and never the user's saved notes. The hosted app skips normal startup while XCTest is loaded.
 
 ## Automated coverage
 
@@ -16,6 +16,7 @@ Run the shared Scratchpad scheme's tests with Product → Test or the `xcodebuil
 - Version 1 sessions and backups migrate without losing hidden notes or restoration state. Quitting preserves current notes without adding history entries.
 - Home positions survive closure, an empty workspace, and relaunch. Visible notes cascade when the new frame fits; otherwise they use the home or centered fallback. Existing and recently closed notes retain their own placements. Menu actions capture the intended source and reject hidden/closed sources.
 - Home placement preserves edge insets on moved/resized displays, uses the pointer's display when the preferred one is missing, and clamps to smaller usable areas without changing the saved preference. Version 3 migration preserves magnification and leaves the home unconfigured; invalid home insets cannot overwrite saved state.
+- Both update commands reach Sparkle, and the bundle requires a signed feed and archive from this repository's releases.
 
 ## Manual regression checklist
 
@@ -36,6 +37,7 @@ Run the shared Scratchpad scheme's tests with Product → Test or the `xcodebuil
 15. Switch between notes and then to another app. The title-bar plus should dim with the inactive title, remain clickable, and retain its trailing inset at minimum window size.
 16. Click the magnifier: font and outer window dimensions should double around the fixed top-right corner. Click again to halve them, including after a manual resize. Check both buttons at minimum size and in inactive notes. Relaunch and reopen from Recently Closed while magnified; verify the same scale, frame, text, selection, and scroll position.
 17. Place a note near a screen edge and choose **Use This Position for New Notes** from the menu bar. Move it elsewhere and close it; a new note in the empty workspace should use the chosen position. Repeat after relaunch and after Hide All. With visible notes, verify plus/⌘N still cascade. The command should be disabled when no notes are visible. Change resolution or disconnect/reconnect the chosen display and verify edge placement and the original home are retained.
+18. After publishing, choose **Check for Updates…** from the app menu and, with another app in front, from the menu bar. The result should appear in front. Update from the previous release and verify all notes return in place.
 
 Tests establish data and local AppKit behavior. Multi-display hardware changes, full-screen Spaces, system shutdown, and power loss still require dedicated manual checks.
 
@@ -105,3 +107,9 @@ Tests establish data and local AppKit behavior. Multi-display hardware changes, 
 - All 54 XCTest cases passed with Xcode 27.1. Placement tests cover right/bottom overflow, centered fallback without a home, the home's preferred display, and a cascade that fits exactly at the screen boundary.
 - AppKit integration verifies an inactive source's plus and the current note's New Note command both use the saved home near the right edge, preserving the source frame and home preference. Created placements round-trip through storage.
 - Built, signature-verified, and installed Release at `/Applications/Scratchpad.app`, then relaunched it. The storage schema is unchanged.
+
+## Sparkle updates and releases — 2026-12-25
+
+- All 56 XCTest cases passed with Xcode 27.1, using a separate test bundle identifier. With the real identifier, the development-signed test host stalled on the macOS container permission prompt because the installed app has a different signature.
+- Rehearsed an update with two development-signed, sandboxed builds using a throwaway bundle identifier, signing key, and local feed. Build 1 downloaded and verified build 2, installed it on quit through Sparkle's installer service, and left a valid signature.
+- Confirmed an ad hoc build with the hardened runtime cannot load Sparkle and exits at launch. The local installer now disables the hardened runtime for its ad hoc builds.

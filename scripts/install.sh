@@ -1,5 +1,6 @@
 #!/bin/bash
 # Build and install locally without requiring an Apple signing certificate.
+# Pass the path to an existing Scratchpad.app to install that build instead.
 set -euo pipefail
 
 project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -7,6 +8,12 @@ build_dir="$project_dir/build/Install"
 applications_dir="/Applications"
 destination="$applications_dir/Scratchpad.app"
 bundle_id="me.nikstar.Scratchpad"
+source_app="${1:-}"
+
+if [[ $# -gt 1 || ( $# -eq 1 && ! -d "$source_app/Contents" ) ]]; then
+    echo "Usage: scripts/install.sh [path/to/Scratchpad.app]" >&2
+    exit 2
+fi
 
 # The command-line tools package cannot build an Xcode app. Use an installed
 # Xcode for this invocation without changing the machine's xcode-select setting.
@@ -33,18 +40,30 @@ if [[ -e "$destination" || -L "$destination" ]]; then
     fi
 fi
 
-echo "Building Scratchpad (Release)…"
-xcodebuild -quiet \
-    -project "$project_dir/Scratchpad.xcodeproj" \
-    -scheme Scratchpad \
-    -configuration Release \
-    -destination "platform=macOS,arch=$(uname -m)" \
-    -derivedDataPath "$build_dir" \
-    CODE_SIGN_STYLE=Manual \
-    CODE_SIGN_IDENTITY=- \
-    CODE_SIGNING_ALLOWED=YES \
-    CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
-    build
+if [[ -z "$source_app" ]]; then
+    echo "Building Scratchpad (Release)…"
+    # An ad hoc signature has no team ID, so the hardened runtime would refuse to
+    # load the embedded Sparkle framework and the app would crash at launch.
+    xcodebuild -quiet \
+        -project "$project_dir/Scratchpad.xcodeproj" \
+        -scheme Scratchpad \
+        -configuration Release \
+        -destination "platform=macOS,arch=$(uname -m)" \
+        -derivedDataPath "$build_dir" \
+        -onlyUsePackageVersionsFromResolvedFile \
+        CODE_SIGN_STYLE=Manual \
+        CODE_SIGN_IDENTITY=- \
+        CODE_SIGNING_ALLOWED=YES \
+        CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
+        ENABLE_HARDENED_RUNTIME=NO \
+        build
+    source_app="$build_dir/Build/Products/Release/Scratchpad.app"
+fi
+source_id="$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$source_app/Contents/Info.plist" 2>/dev/null || true)"
+if [[ "$source_id" != "$bundle_id" ]]; then
+    echo "$source_app isn't Scratchpad." >&2
+    exit 1
+fi
 
 mkdir -p "$applications_dir"
 staging_dir="$(mktemp -d "$applications_dir/.Scratchpad-install.XXXXXX")"
@@ -65,7 +84,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-ditto "$build_dir/Build/Products/Release/Scratchpad.app" "$staging_dir/Scratchpad.app"
+ditto "$source_app" "$staging_dir/Scratchpad.app"
 codesign --verify --deep --strict "$staging_dir/Scratchpad.app"
 # Keep the storage container identical to development builds. Disabling Xcode's
 # base entitlements must never silently turn this into an unsandboxed app.

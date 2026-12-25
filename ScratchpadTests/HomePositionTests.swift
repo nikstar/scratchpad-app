@@ -108,7 +108,7 @@ final class HomePositionTests: XCTestCase {
         let visible = try XCTUnwrap(source.screen?.visibleFrame)
         let sourceFrame = CGRect(x: visible.minX + 40, y: visible.maxY - 270, width: 280, height: 220)
         source.setFrame(sourceFrame, display: true)
-        let status = StatusItemController(coordinator: coordinator)
+        let status = StatusItemController(coordinator: coordinator, updaterController: .idle())
         defer { NSStatusBar.system.removeStatusItem(status.statusItem) }
         let menu = try XCTUnwrap(status.statusItem.menu)
         // Opening the status menu can leave the note without key-window status.
@@ -142,7 +142,7 @@ final class HomePositionTests: XCTestCase {
 
     func testHomeMenuDisablesWithoutVisibleNoteAndIgnoresStaleActions() throws {
         let (coordinator, _) = try makeCoordinator()
-        let status = StatusItemController(coordinator: coordinator)
+        let status = StatusItemController(coordinator: coordinator, updaterController: .idle())
         defer { NSStatusBar.system.removeStatusItem(status.statusItem) }
         let menu = try XCTUnwrap(status.statusItem.menu)
         status.menuNeedsUpdate(menu)

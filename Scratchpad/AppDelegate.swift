@@ -1,8 +1,12 @@
 import AppKit
+import Sparkle
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var coordinator: NoteCoordinator?
     private var statusController: StatusItemController?
+    private let updaterController = SPUStandardUpdaterController(
+        startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil
+    )
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Hosted unit tests use isolated stores and must not open the user's notes.
@@ -13,10 +17,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             do {
                 let coordinator = try NoteCoordinator(store: store)
                 self.coordinator = coordinator
-                ApplicationMenu.install(coordinator: coordinator)
-                statusController = StatusItemController(coordinator: coordinator)
+                ApplicationMenu.install(coordinator: coordinator, updaterController: updaterController)
+                statusController = StatusItemController(coordinator: coordinator, updaterController: updaterController)
                 store.onWriteResult = { [weak self] error in self?.statusController?.setWriteError(error) }
                 coordinator.start()
+                updaterController.startUpdater()
             } catch {
                 NSApp.activate()
                 let alert = NSAlert()

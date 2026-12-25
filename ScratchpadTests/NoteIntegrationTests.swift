@@ -91,7 +91,7 @@ final class NoteIntegrationTests: XCTestCase {
         defer { coordinator.controllers.values.forEach { $0.hide() } }
         coordinator.createNote()
         coordinator.hideAllNotes()
-        let status = StatusItemController(coordinator: coordinator)
+        let status = StatusItemController(coordinator: coordinator, updaterController: .idle())
         defer { NSStatusBar.system.removeStatusItem(status.statusItem) }
         XCTAssertTrue(status.statusItem.isVisible)
         XCTAssertNotNil(status.statusItem.button?.image)
@@ -260,7 +260,7 @@ final class NoteIntegrationTests: XCTestCase {
         // Close out of creation order; the menu must follow the close dates.
         coordinator.controllers[secondID]?.window?.performClose(nil)
         coordinator.controllers[firstID]?.window?.performClose(nil)
-        let status = StatusItemController(coordinator: coordinator)
+        let status = StatusItemController(coordinator: coordinator, updaterController: .idle())
         defer { NSStatusBar.system.removeStatusItem(status.statusItem) }
         let menu = try XCTUnwrap(status.statusItem.menu)
         status.menuNeedsUpdate(menu)
@@ -335,7 +335,7 @@ final class NoteIntegrationTests: XCTestCase {
         let expected = Array(closedIDs.suffix(12).reversed())
         XCTAssertEqual(coordinator.session.recentlyClosed.map { $0.note.id }, expected)
         XCTAssertTrue(coordinator.controllers.isEmpty)
-        let status = StatusItemController(coordinator: coordinator)
+        let status = StatusItemController(coordinator: coordinator, updaterController: .idle())
         defer { NSStatusBar.system.removeStatusItem(status.statusItem) }
         let menu = try XCTUnwrap(status.statusItem.menu)
         status.menuNeedsUpdate(menu)
